@@ -1,0 +1,26 @@
+Received: from mail-out.evil-domain.test (mail-out.evil-domain.test [198.51.100.25])
+    by mx.example.com with ESMTP id abc123;
+    Sat, 29 Nov 2026 10:30:00 +0000
+Authentication-Results: mx.example.com;
+    spf=fail smtp.mailfrom=examplebank.com;
+    dkim=none;
+    dmarc=fail header.from=examplebank.com
+Return-Path: <bounce@evil-domain.test>
+From: "ExampleBank Security" <security@examplebank.com>
+To: victim@example.com
+Subject: Urgent: Verify Your Account
+Date: Sat, 29 Nov 2026 10:30:00 +0000
+Message-ID: <synth-001@evil-domain.test>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Dear Customer,
+
+We have detected unusual activity on your account. Please verify your identity
+immediately by clicking the link below:
+
+https://examplebank-verify.evil-domain.test/login?ref=abc123
+
+If you do not verify within 24 hours, your account will be suspended.
+
+ExampleBank Security Team

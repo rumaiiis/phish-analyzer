@@ -1,0 +1,38 @@
+Received: from outbound.evil-domain.test (outbound.evil-domain.test [198.51.100.40])
+    by mx.example.com with ESMTP id jkl012;
+    Sat, 29 Nov 2026 13:00:00 +0000
+Authentication-Results: mx.example.com;
+    spf=fail smtp.mailfrom=evil-domain.test;
+    dkim=fail header.d=evil-domain.test;
+    dmarc=fail header.from=evil-domain.test
+Return-Path: <invoices@evil-domain.test>
+From: "Accounts Payable" <invoices@evil-domain.test>
+To: finance@example.com
+Subject: Invoice #INV-2026-4832 Attached
+Date: Sat, 29 Nov 2026 13:00:00 +0000
+Message-ID: <synth-004@evil-domain.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="boundary-macro"
+
+--boundary-macro
+Content-Type: text/plain; charset="utf-8"
+
+Please find the attached invoice for processing.
+
+Amount: $4,832.00
+Due: 2026-12-15
+
+Best regards,
+Accounts Department
+
+--boundary-macro
+Content-Type: application/vnd.ms-word.document.macroEnabled.12; name="invoice_4832.docm"
+Content-Disposition: attachment; filename="invoice_4832.docm"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAIAAAAAACKIYtzSgAAAEgAAAAIAAAAdGVzdC50eHRLycnMS1dIL0pV
+yMsvyklRBADq5wn7UEsBAh4DFAAAAAgAAAAAAIohi3NKAAAASAAAAAgAJAAAAAAA
+AQAAAKQBAAAAAHRLC3QudHh0CgAgAAAAAAABAAAAAAAASAAAAAAAAEgAAAAAAAAA
+UEsFBgAAAAABAAEAWgAAAHIAAAAAAA==
+
+--boundary-macro--

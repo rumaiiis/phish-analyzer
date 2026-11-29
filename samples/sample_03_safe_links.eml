@@ -1,0 +1,39 @@
+Received: from mail.evil-domain.test (mail.evil-domain.test [198.51.100.35])
+    by mx.example.com with ESMTP id ghi789;
+    Sat, 29 Nov 2026 12:00:00 +0000
+Authentication-Results: mx.example.com;
+    spf=softfail smtp.mailfrom=evil-domain.test;
+    dkim=none;
+    dmarc=fail header.from=evil-domain.test
+Return-Path: <noreply@evil-domain.test>
+From: "Account Services" <noreply@evil-domain.test>
+To: target@example.com
+Subject: Action Required: Verify Your Account
+Date: Sat, 29 Nov 2026 12:00:00 +0000
+Message-ID: <synth-003@evil-domain.test>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="boundary-safe-links"
+
+--boundary-safe-links
+Content-Type: text/plain; charset="utf-8"
+
+Please verify your account by visiting:
+
+https://nam01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil-domain.test%2Fphish%2Flogin&data=abc123
+
+Also check our policy update:
+
+https://urldefense.proofpoint.com/v2/url?u=https-3A__evil-2Ddomain.test_policy&d=abc&c=def&r=ghi&m=jkl&s=mno&e=
+
+--boundary-safe-links
+Content-Type: text/html; charset="utf-8"
+
+<html>
+<body>
+<p>Please <a href="https://nam01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fevil-domain.test%2Fphish%2Flogin&data=abc123">click here to verify your account</a>.</p>
+<p>Also review our <a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__evil-2Ddomain.test_policy&d=abc&c=def&r=ghi&m=jkl&s=mno&e=">updated policy</a>.</p>
+<p>Visit us at https://bit.ly/3xSynth for more info.</p>
+</body>
+</html>
+
+--boundary-safe-links--
