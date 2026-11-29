@@ -1,5 +1,7 @@
 # phish-analyzer
 
+[![CI](https://github.com/rumaiiis/phish-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/phish-analyzer/actions/workflows/ci.yml)
+
 > **Status:** Initial release: all modules functional, validated against synthetic sample emails
 
 Command-line SOC triage tool for suspicious emails. Parses `.eml` or `.msg` files, analyses headers, URLs, and attachments, extracts IOCs, scores risk, and generates incident reports.
