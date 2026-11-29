@@ -6,7 +6,7 @@ Authentication-Results: mx.example.com;
     dkim=pass header.d=evil-domain.test;
     dmarc=pass header.from=evil-domain.test
 Return-Path: <attacker@evil-domain.test>
-From: "IT Support <admin@company.com>" <attacker@evil-domain.test>
+From: "IT Support <admin@corp.example>" <attacker@evil-domain.test>
 Reply-To: reply-collector@different-domain.test
 To: employee@example.com
 Subject: Password Reset Required

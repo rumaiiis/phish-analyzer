@@ -2,11 +2,11 @@ Received: from mail-out.evil-domain.test (mail-out.evil-domain.test [198.51.100.
     by mx.example.com with ESMTP id abc123;
     Sat, 29 Nov 2026 10:30:00 +0000
 Authentication-Results: mx.example.com;
-    spf=fail smtp.mailfrom=examplebank.com;
+    spf=fail smtp.mailfrom=examplebank.example;
     dkim=none;
-    dmarc=fail header.from=examplebank.com
+    dmarc=fail header.from=examplebank.example
 Return-Path: <bounce@evil-domain.test>
-From: "ExampleBank Security" <security@examplebank.com>
+From: "ExampleBank Security" <security@examplebank.example>
 To: victim@example.com
 Subject: Urgent: Verify Your Account
 Date: Sat, 29 Nov 2026 10:30:00 +0000

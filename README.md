@@ -1,8 +1,12 @@
 # phish-analyzer
 
-> **Status:** Initial release -- all modules functional, validated against synthetic sample emails
+> **Status:** Initial release: all modules functional, validated against synthetic sample emails
 
 Command-line SOC triage tool for suspicious emails. Parses `.eml` or `.msg` files, analyses headers, URLs, and attachments, extracts IOCs, scores risk, and generates incident reports.
+
+![phish-analyzer report](docs/screenshots/report.png)
+
+*HTML report for a synthetic macro-attachment phishing sample.*
 
 ## Overview
 
@@ -201,7 +205,7 @@ PYTHONPATH=src pytest tests/ -v
 
 ## Author
 
-**Rumais PP** -- Cyber Threat Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+**Rumais PP** · Cyber Threat Detection Engineer · [rumaiiis.github.io](https://rumaiiis.github.io) · [LinkedIn](https://www.linkedin.com/in/rumais-pp)
 
 ## License
 

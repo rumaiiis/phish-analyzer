@@ -7,7 +7,7 @@ from phish_analyzer.email_parser import parse_email_file
 
 def test_parse_spf_fail_basic_fields(sample_spf_fail: Path) -> None:
     msg = parse_email_file(sample_spf_fail)
-    assert msg.from_addr == "security@examplebank.com"
+    assert msg.from_addr == "security@examplebank.example"
     assert msg.subject == "Urgent: Verify Your Account"
     assert "victim@example.com" in msg.to_addrs
 
@@ -19,7 +19,7 @@ def test_parse_spf_fail_return_path(sample_spf_fail: Path) -> None:
 
 def test_parse_spoofed_display_name(sample_spoofed_display: Path) -> None:
     msg = parse_email_file(sample_spoofed_display)
-    assert "admin@company.com" in msg.from_display
+    assert "admin@corp.example" in msg.from_display
     assert msg.from_addr == "attacker@evil-domain.test"
     assert msg.reply_to == "reply-collector@different-domain.test"
 
