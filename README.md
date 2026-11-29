@@ -205,6 +205,12 @@ PYTHONPATH=src pytest tests/ -v
 - [ ] Integration with TheHive or SOAR platforms
 - [ ] Internationalized domain name (IDN) homoglyph detection
 
+## See Also
+
+- [threat-intel-aggregator](https://github.com/rumaiiis/threat-intel-aggregator) -- IOC aggregation from public feeds with STIX/Sentinel export
+- [yara-forge](https://github.com/rumaiiis/yara-forge) -- YARA rule development workbench for malware analysis
+- [ir-playbook-runner](https://github.com/rumaiiis/ir-playbook-runner) -- YAML-based IR playbook execution with API integrations
+
 ## Author
 
 **Rumais PP** · Cyber Threat Detection Engineer · [rumaiiis.github.io](https://rumaiiis.github.io) · [LinkedIn](https://www.linkedin.com/in/rumais-pp)
