@@ -148,6 +148,10 @@ PYTHONPATH=src pytest tests/ -v
 - [yara-forge](https://github.com/rumaiiis/yara-forge) -- YARA rule development workbench
 - [ir-playbook-runner](https://github.com/rumaiiis/ir-playbook-runner) -- YAML-based IR playbook execution
 
+## Author
+
+**Rumais PP** -- Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+
 ## License
 
 MIT
