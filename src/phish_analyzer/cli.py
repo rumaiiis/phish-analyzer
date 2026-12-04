@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .attachment_analyzer import analyse_attachments
+from .clustering import cluster_reports, cluster_summary_text
 from .email_parser import parse_email_file
 from .enrichment import enrich_iocs, enrichment_available
 from .header_analyzer import analyse_headers
@@ -22,7 +23,12 @@ from .models import (
     RiskScore,
     URLInfo,
 )
-from .reporter import generate_html_report, print_terminal_report, write_reports
+from .reporter import (
+    generate_batch_summary_html,
+    generate_html_report,
+    print_terminal_report,
+    write_reports,
+)
 from .scoring import calculate_risk
 from .url_analyzer import extract_urls
 
@@ -234,6 +240,16 @@ examples:
         help="Do not defang IOCs in output",
     )
     parser.add_argument(
+        "--recursive",
+        action="store_true",
+        help="Process all .eml files in the input directory (batch mode)",
+    )
+    parser.add_argument(
+        "--cluster",
+        action="store_true",
+        help="In batch mode, group emails into campaign clusters",
+    )
+    parser.add_argument(
         "--demo",
         action="store_true",
         help="Generate a demo HTML report using synthetic phishing data (no input file required)",
@@ -267,38 +283,19 @@ examples:
         print(f"Error: file not found: {args.input}", file=sys.stderr)
         return 1
 
+    formats = [f.strip() for f in args.format.split(",")]
+
+    # Batch mode: process directory of .eml files
+    if args.recursive or input_path.is_dir():
+        return _run_batch(input_path, args, formats)
+
     if input_path.suffix.lower() not in (".eml", ".msg"):
         print(f"Error: unsupported file type: {input_path.suffix}", file=sys.stderr)
         return 1
 
-    formats = [f.strip() for f in args.format.split(",")]
-
-    try:
-        email_msg = parse_email_file(input_path)
-    except Exception as e:
-        print(f"Error parsing email: {e}", file=sys.stderr)
+    report = _analyze_single(input_path, args)
+    if report is None:
         return 1
-
-    header_analysis = analyse_headers(email_msg)
-    urls = extract_urls(email_msg.body_text, email_msg.body_html)
-    attachments = analyse_attachments(email_msg.attachments)
-
-    report = AnalysisReport(
-        email=email_msg,
-        header_analysis=header_analysis,
-        urls=urls,
-        attachments=attachments,
-    )
-
-    report.iocs = extract_iocs(report)
-    report.risk_score = calculate_risk(report)
-
-    if args.enrich:
-        available = enrichment_available()
-        if any(available.values()):
-            report.enrichments = enrich_iocs(report.iocs)
-        else:
-            logging.warning("No enrichment API keys found. Set VT_API_KEY or ABUSEIPDB_API_KEY.")
 
     out_dir = Path(args.output)
 
@@ -320,6 +317,118 @@ examples:
         print(f"\nReports written to: {out_dir}")
         for path in written:
             print(f"  {path}")
+
+    return 0
+
+
+def _analyze_single(
+    input_path: Path,
+    args: argparse.Namespace,
+) -> AnalysisReport | None:
+    """Analyze a single email file and return the report."""
+    try:
+        email_msg = parse_email_file(input_path)
+    except Exception as e:
+        print(f"Error parsing {input_path.name}: {e}", file=sys.stderr)
+        return None
+
+    header_analysis = analyse_headers(email_msg)
+    urls = extract_urls(email_msg.body_text, email_msg.body_html)
+    attachments = analyse_attachments(email_msg.attachments)
+
+    report = AnalysisReport(
+        email=email_msg,
+        header_analysis=header_analysis,
+        urls=urls,
+        attachments=attachments,
+    )
+
+    report.iocs = extract_iocs(report)
+    report.risk_score = calculate_risk(report)
+
+    if args.enrich:
+        available = enrichment_available()
+        if any(available.values()):
+            report.enrichments = enrich_iocs(report.iocs)
+
+    return report
+
+
+def _run_batch(
+    input_path: Path,
+    args: argparse.Namespace,
+    formats: list[str],
+) -> int:
+    """Process all .eml files in a directory."""
+    if input_path.is_file():
+        eml_dir = input_path.parent
+    else:
+        eml_dir = input_path
+
+    eml_files = sorted(eml_dir.glob("**/*.eml")) + sorted(eml_dir.glob("**/*.msg"))
+
+    if not eml_files:
+        print(f"No .eml or .msg files found in {eml_dir}", file=sys.stderr)
+        return 1
+
+    print(f"Batch mode: found {len(eml_files)} email(s) in {eml_dir}")
+
+    reports: list[AnalysisReport] = []
+    errors = 0
+
+    for i, eml_path in enumerate(eml_files, 1):
+        print(f"  [{i}/{len(eml_files)}] {eml_path.name}...", end=" ")
+        report = _analyze_single(eml_path, args)
+        if report:
+            reports.append(report)
+            severity = report.risk_score.severity.upper()
+            score = report.risk_score.score
+            print(f"score={score} ({severity})")
+        else:
+            errors += 1
+            print("FAILED")
+
+    if not reports:
+        print("No emails could be analyzed.", file=sys.stderr)
+        return 1
+
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Generate individual reports
+    for i, report in enumerate(reports):
+        name = Path(eml_files[i]).stem
+        html_path = out_dir / f"{name}.html"
+        html_path.write_text(generate_html_report(report), encoding="utf-8")
+
+    # Generate batch summary
+    clusters = None
+    if args.cluster and len(reports) >= 2:
+        clusters = cluster_reports(reports)
+        print(f"\n{cluster_summary_text(clusters)}")
+
+    summary_path = out_dir / "batch-summary.html"
+    summary_path.write_text(
+        generate_batch_summary_html(reports, clusters=clusters),
+        encoding="utf-8",
+    )
+
+    # Combine all IOCs
+    all_iocs: list[IOC] = []
+    seen_values: set[str] = set()
+    for report in reports:
+        for ioc in report.iocs:
+            if ioc.value not in seen_values:
+                seen_values.add(ioc.value)
+                all_iocs.append(ioc)
+
+    if "csv" in formats:
+        csv_path = out_dir / "all-iocs.csv"
+        csv_path.write_text(export_csv(all_iocs), encoding="utf-8")
+
+    print(f"\nBatch complete: {len(reports)} analyzed, {errors} errors")
+    print(f"  {len(all_iocs)} unique IOCs extracted")
+    print(f"  Reports: {out_dir}")
 
     return 0
 
