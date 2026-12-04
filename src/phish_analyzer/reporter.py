@@ -7,6 +7,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .charts import auth_badges_svg, gauge_svg, ioc_summary_cards_svg
 from .models import AnalysisReport
 
 SEVERITY_COLORS = {
@@ -251,6 +252,19 @@ def generate_html_report(report: AnalysisReport) -> str:
         <table><thead><tr><th>Source</th><th>Indicator</th><th>Status</th></tr></thead>
         <tbody>{rows}</tbody></table>"""
 
+    gauge = gauge_svg(rs.score, label=rs.severity.upper())
+    auth_badges = auth_badges_svg(ha.spf_result, ha.dkim_result, ha.dmarc_result)
+
+    ioc_types: dict[str, int] = {}
+    for ioc in report.iocs:
+        ioc_types[ioc.type] = ioc_types.get(ioc.type, 0) + 1
+    ioc_cards = ioc_summary_cards_svg(
+        urls=ioc_types.get("url", 0),
+        domains=ioc_types.get("domain", 0),
+        ips=ioc_types.get("ip", 0),
+        hashes=ioc_types.get("sha256", 0) + ioc_types.get("hash", 0),
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -302,14 +316,20 @@ li{{margin-bottom:0.25rem}}
 </table>
 
 <h2>Risk Score</h2>
-<div class="score-box">
-<div class="score-num">{rs.score}/100</div>
+<div class="score-box" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+<div>{gauge}</div>
+<div style="flex:1;min-width:200px;">
 <div class="score-sev">{rs.severity}</div>
-</div>
 {reasons_html}
 {techniques_html}
+</div>
+</div>
+
+<h2>IOC Summary</h2>
+<div style="margin:1rem 0;">{ioc_cards}</div>
 
 <h2>Authentication</h2>
+<div style="margin:0.75rem 0 1rem;">{auth_badges}</div>
 <table>
 <tr><th>SPF</th><td>{h(ha.spf_result)}</td></tr>
 <tr><th>DKIM</th><td>{h(ha.dkim_result)}</td></tr>
