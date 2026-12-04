@@ -1,0 +1,59 @@
+$ phish-analyzer analyze samples/sample_04_macro_attachment.eml -o ./output
+
+[*] phish-analyzer v0.1.0
+[*] Parsing: samples/sample_04_macro_attachment.eml
+
+--- Header Analysis ---
+  From:          "IT Support" <support@1t-dept.example.test>
+  Reply-To:      noreply@dropzone.example.test
+  Return-Path:   bounce@dropzone.example.test
+  Subject:       Urgent: Password Expiry Notice
+  Date:          2024-03-15 09:12:33 UTC
+
+--- Authentication ---
+  SPF:           FAIL (sender IP not in SPF record)
+  DKIM:          NONE (no signature present)
+  DMARC:         FAIL (policy: reject)
+
+--- Spoofing Indicators ---
+  [!] Reply-To mismatch:    support@1t-dept.example.test vs noreply@dropzone.example.test
+  [!] Display name spoof:   "IT Support" but domain is 1t-dept.example.test
+  [!] Lookalike domain:     1t-dept.example.test (homoglyph: l->1)
+
+--- URLs Found (3) ---
+  1. hxxps://1t-dept.example[.]test/reset-password
+     Defanged: yes
+     Shortener: no
+  2. hxxps://safelinks.protection.outlook[.]test/...
+     Unwrapped: hxxps://1t-dept.example[.]test/portal
+     Type: Microsoft Safe Links
+  3. hxxps://example[.]test/privacy
+     Clean (legitimate domain)
+
+--- Attachments (1) ---
+  password_reset_form.xlsm
+    Size:       48.2 KB
+    Magic:      Microsoft Excel (OOXML, macro-enabled)
+    Extension:  .xlsm (matches magic bytes)
+    [!] MACRO-ENABLED spreadsheet
+    [!] Risky file type flagged
+
+--- IOCs Extracted ---
+  Domains:   1t-dept.example.test, dropzone.example.test
+  URLs:      3 (2 suspicious, 1 clean)
+  IPs:       198.51.100.33 (from Received headers)
+  Emails:    support@1t-dept.example.test, noreply@dropzone.example.test
+  Hashes:    SHA-256 of attachment computed
+
+--- Risk Score ---
+  Score:     82/100  [HIGH]
+  Reasons:
+    +25  SPF fail
+    +20  Macro-enabled attachment
+    +15  Reply-To mismatch
+    +12  Lookalike domain detected
+    +10  DKIM missing
+
+[*] Report:       output/phish-report.html
+[*] IOCs (CSV):   output/iocs.csv
+[*] IOCs (STIX):  output/indicators.stix.json
