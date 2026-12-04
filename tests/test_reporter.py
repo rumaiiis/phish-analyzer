@@ -53,7 +53,7 @@ def test_markdown_report_contains_tables() -> None:
 def test_html_report_valid_structure() -> None:
     html = generate_html_report(_make_report())
     assert "<!DOCTYPE html>" in html
-    assert "75/100" in html
+    assert ">75<" in html
     assert "evil.test" in html
     assert "bad.exe" in html
 
