@@ -44,6 +44,38 @@ Composite 0-100 score. Each finding adds points:
 
 Severity: Low (0-25), Medium (26-50), High (51-75), Critical (76-100). Maps to T1566.001 (attachment) and T1566.002 (link).
 
+## Sample output
+
+```text
+$ phish-analyzer samples/invoice-macro.eml -o ./output --format html,csv
+[+] Parsing: invoice-macro.eml
+[+] From: "Microsoft 365 Team" <billing@m1crosoft-365.test>
+
+    Authentication:
+    [!] SPF:   FAIL (sender IP not in SPF record)
+    [!] DKIM:  FAIL (signature mismatch)
+    [!] DMARC: FAIL (policy: reject)
+    [!] Reply-To mismatch: support@m1crosoft-365.test
+
+    URLs extracted: 3
+    [!] https://m1crosoft-365.test/invoice/download    (lookalike domain)
+    [-] https://aka.ms/privacy                         (legitimate)
+    [-] https://aka.ms/unsubscribe                     (legitimate)
+
+    Attachments: 1
+    [!] Invoice_Dec2024.xlsm  (macro-enabled, 48.2 KB)
+        Type: Microsoft Excel (macro)
+        VBA macros detected: AutoOpen, Shell()
+
+    IOCs: 2 domains, 3 URLs, 1 IP, 1 hash
+
+    Risk Score: 85/100 (CRITICAL)
+    ATT&CK: T1566.001 (Spearphishing Attachment)
+
+[*] HTML report -> output/report.html
+[*] IOC CSV    -> output/iocs.csv
+```
+
 ## Included samples
 
 Five synthetic emails covering common scenarios:
