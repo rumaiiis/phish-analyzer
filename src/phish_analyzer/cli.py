@@ -182,6 +182,30 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="phish-analyzer",
         description="SOC triage tool for suspicious emails",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""\
+examples:
+  # Analyze a suspicious .eml file and view results in terminal
+  phish-analyzer suspicious_message.eml
+
+  # Full analysis with HTML report and IOC enrichment
+  phish-analyzer phish.eml -o ./reports --format terminal,html,csv --enrich
+
+  # Export IOCs in STIX format for threat intel platform ingestion
+  phish-analyzer phish.eml -o ./intel --format stix
+
+  # Batch triage: analyze and export CSV for SIEM correlation
+  phish-analyzer alert_12345.eml -o ./case-2025-1234 --format csv,html
+
+  # Quick header-only check without defanging (for internal tooling)
+  phish-analyzer quarantined.eml --no-defang --format terminal
+
+  # Generate a demo report to preview the HTML output
+  phish-analyzer --demo
+
+  # Verbose mode for debugging parser issues
+  phish-analyzer malformed.eml -v --format terminal
+""",
     )
     parser.add_argument(
         "input",
