@@ -7,8 +7,16 @@ name = "phish-analyzer"
 version = "0.1.0"
 description = "SOC triage tool for suspicious emails with header analysis, URL unwrapping, attachment inspection, risk scoring, and IOC extraction"
 requires-python = ">=3.11"
+readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Rumais PP"}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
 dependencies = [
     "jinja2>=3.1",
 ]
@@ -19,6 +27,12 @@ enrichment = ["requests>=2.31"]
 magic = ["python-magic>=0.4.27"]
 dev = ["pytest>=7.0", "pytest-cov"]
 all = ["extract-msg>=0.48.0", "requests>=2.31", "python-magic>=0.4.27"]
+
+[project.urls]
+Homepage = "https://github.com/rumaiiis/phish-analyzer"
+Repository = "https://github.com/rumaiiis/phish-analyzer"
+Documentation = "https://rumaiiis.github.io/phish-analyzer"
+Issues = "https://github.com/rumaiiis/phish-analyzer/issues"
 
 [project.scripts]
 phish-analyzer = "phish_analyzer.cli:main"
